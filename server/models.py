@@ -13,7 +13,7 @@ class Exercise(db.Model):
     category = db.Column(db.String, nullable=False)
     equipment_needed = db.Column(db.Boolean, default=False)
 
-    workoutexcercise = db.relationship('WorkoutExercise', back_populates='exercise', cascade='all, delete-orphan')
+    workout_excercises = db.relationship('WorkoutExercise', back_populates='exercise', cascade='all, delete-orphan')
 
 class Workout(db.Model):
     __tablename__ = 'workouts'
@@ -23,17 +23,17 @@ class Workout(db.Model):
     duration_mintes = db.Column(db.Integer)
     notes = db.Column(db.String(255))
 
-    workoutexcercise = db.relationship('WorkoutExercise', back_populates='workout', cascade='all, delete-orphan')
+    workout_excercises = db.relationship('WorkoutExercise', back_populates='workout', cascade='all, delete-orphan')
 
 class WorkoutExercise(db.Model):
-    __tablename__ = 'workoutexercises'
+    __tablename__ = 'workout_exercises'
 
     id = db.Column(db.Integer, primary_key=True)
-    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    exercise_id = db.Column(db.Integer, db.ForeignKey('exercises.id'))
+    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
+    exercise_id = db.Column(db.Integer, db.ForeignKey('exercises.id'), nullable=False)
     reps = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
 
-    workout = db.relationship('Workout', back_populates='workoutexercises')
+    workout = db.relationship('Workout', back_populates='workout_exercises')
 
-    exercise = db.relationship('Exercise', back_populates='WorkoutExercises')
+    exercise = db.relationship('Exercise', back_populates='workout_exercises')
