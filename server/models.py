@@ -5,7 +5,7 @@ from datetime import date
 metadata = MetaData()
 db = SQLAlchemy(metadata=metadata)
 
-class Excercise(db.Model):
+class Exercise(db.Model):
     __tablename__ = 'exercises'
 
     id = db.Column(db.Integer, primary_key=True)
