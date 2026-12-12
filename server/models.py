@@ -13,17 +13,17 @@ class Exercise(db.Model):
     category = db.Column(db.String, nullable=False)
     equipment_needed = db.Column(db.Boolean, default=False)
 
-    workout_excercises = db.relationship('WorkoutExercise', back_populates='exercise', cascade='all, delete-orphan')
+    workout_exercises = db.relationship('WorkoutExercise', back_populates='exercise', cascade='all, delete-orphan')
 
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, default=date.today)
-    duration_mintes = db.Column(db.Integer)
+    duration_minutes = db.Column(db.Integer)
     notes = db.Column(db.String(255))
 
-    workout_excercises = db.relationship('WorkoutExercise', back_populates='workout', cascade='all, delete-orphan')
+    workout_exercises = db.relationship('WorkoutExercise', back_populates='workout', cascade='all, delete-orphan')
 
 class WorkoutExercise(db.Model):
     __tablename__ = 'workout_exercises'
@@ -35,5 +35,4 @@ class WorkoutExercise(db.Model):
     duration_seconds = db.Column(db.Integer)
 
     workout = db.relationship('Workout', back_populates='workout_exercises')
-
     exercise = db.relationship('Exercise', back_populates='workout_exercises')
