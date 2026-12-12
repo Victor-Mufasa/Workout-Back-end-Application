@@ -58,7 +58,7 @@ class WorkoutExercise(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'), nullable=False)
     exercise_id = db.Column(db.Integer, db.ForeignKey('exercises.id'), nullable=False)
-    reps = db.Column(db.Integer, nullable=False)
+    reps = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
 
     workout = db.relationship('Workout', back_populates='workout_exercises')
@@ -70,8 +70,18 @@ class WorkoutExercise(db.Model):
 
     @validates('reps')
     def validate_reps(self, key, value):
+        if value is None:
+            return value  # Allow empty reps (for time-based exercises)
         if not isinstance(value, int) or value <= 0:
             raise ValueError("reps must be a positive integer.")
+        return value
+
+    @validates('duration_seconds')
+    def validate_duration_seconds(self, key, value):
+        if value is None:
+            return value  # Allow empty duration (for rep-based exercises)
+        if not isinstance(value, int) or value <= 0:
+            raise ValueError("duration_seconds must be a positive integer.")
         return value
 
     def __repr__(self):
