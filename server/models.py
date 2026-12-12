@@ -24,9 +24,6 @@ class Exercise(db.Model):
     def validate_name(self, key, value):
         if not value or not value.strip():
             raise ValueError("Exercise name cannot be blank.")
-        value = value.strip()
-        if len(value) < 2:
-            raise ValueError("Exercise name must be at least 2 characters.")
         return value
 
 class Workout(db.Model):
