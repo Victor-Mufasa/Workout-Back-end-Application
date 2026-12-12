@@ -26,14 +26,6 @@ class Exercise(db.Model):
             raise ValueError("Exercise name cannot be blank.")
         return value
 
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "name": self.name,
-            "category": self.category,
-            "equipment_needed": self.equipment_needed,
-        }
-
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
@@ -56,17 +48,6 @@ class Workout(db.Model):
         if not isinstance(value, int) or value <= 0:
             raise ValueError("duration_minutes must be a positive integer.")
         return value
-
-    def to_dict(self, include_exercises=False):
-        data = {
-            "id": self.id,
-            "date": self.date.isoformat() if self.date else None,
-            "duration_minutes": self.duration_minutes,
-            "notes": self.notes,
-        }
-        if include_exercises:
-            data["workout_exercises"] = [we.to_dict() for we in self.workout_exercises]
-        return data
 
     def __repr__(self):
         return f'<Workout {self.id}, {self.date}, {self.duration_minutes} min>'
@@ -102,18 +83,6 @@ class WorkoutExercise(db.Model):
         if not isinstance(value, int) or value <= 0:
             raise ValueError("duration_seconds must be a positive integer.")
         return value
-
-    def to_dict(self, include_exercise=False):
-        data = {
-            "id": self.id,
-            "workout_id": self.workout_id,
-            "exercise_id": self.exercise_id,
-            "reps": self.reps,
-            "duration_seconds": self.duration_seconds,
-        }
-        if include_exercise and self.exercise:
-            data["exercise"] = self.exercise.to_dict()
-        return data
 
     def __repr__(self):
         return f'<WorkoutExercise {self.id}, workout={self.workout_id}, exercise={self.exercise_id}>'
