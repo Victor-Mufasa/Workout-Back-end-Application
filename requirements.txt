@@ -11,6 +11,7 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 Mako==1.4.3
 MarkupSafe==3.0.4
+marshmallow==4.4.0
 pytz==2026.6
 six==1.17.0
 SQLAlchemy==2.1.10
