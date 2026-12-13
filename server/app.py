@@ -1,27 +1,26 @@
-from flask import Flask, make_response, jsonify, request
+from flask import Flask, request
 from flask_migrate import Migrate
 from flask_restful import Api, Resource
 from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError
 
 from models import db, Exercise, Workout, WorkoutExercise
-from schemas import WorkoutReadSchema, WorkoutSchema, ExerciseReadSchema, WorkoutExerciseSchema, WorkoutExerciseReadSchema
+from schemas import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SQLALCHEMY_ECHO'] = True
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SECRET_KEY"] = "dev-secret"
 
-migrate = Migrate(app=app, db=db)
-
-db.init_app(app=app)
-
+db.init_app(app)
+migrate = Migrate(app, db)
 api = Api(app)
+
 
 class WorkoutList(Resource):
     def get(self):
         workouts = Workout.query.all()
-        return WorkoutReadSchema(many=True).dump(workouts), 200
+        return WorkoutSchema(many=True).dump(workouts), 200
 
     def post(self):
         try:
@@ -39,14 +38,19 @@ class WorkoutList(Resource):
             db.session.rollback()
             return {"errors": "Integrity constraint failed"}, 409
 
-        return WorkoutReadSchema().dump(workout), 201
+        return WorkoutSchema().dump(workout), 201
+
 
 class WorkoutDetail(Resource):
     def get(self, id):
         workout = db.session.get(Workout, id)
         if workout is None:
             return {"error": "Workout not found"}, 404
-        return WorkoutReadSchema().dump(workout), 200
+        data = WorkoutSchema().dump(workout)
+        data["workout_exercises"] = [
+            WorkoutExerciseSchema().dump(we) for we in workout.workout_exercises
+        ]
+        return data, 200
 
     def delete(self, id):
         workout = db.session.get(Workout, id)
@@ -57,12 +61,10 @@ class WorkoutDetail(Resource):
         return {"message": "Workout deleted"}, 200
 
 
-# /exercises
-
 class ExerciseList(Resource):
     def get(self):
         exercises = Exercise.query.all()
-        return ExerciseReadSchema(many=True).dump(exercises), 200
+        return ExerciseSchema(many=True).dump(exercises), 200
 
     def post(self):
         try:
@@ -80,15 +82,15 @@ class ExerciseList(Resource):
             db.session.rollback()
             return {"errors": "Exercise name+category already exists"}, 409
 
-        return ExerciseReadSchema().dump(exercise), 201
+        return ExerciseSchema().dump(exercise), 201
+
 
 class ExerciseDetail(Resource):
     def get(self, id):
         exercise = db.session.get(Exercise, id)
         if exercise is None:
             return {"error": "Exercise not found"}, 404
-
-        data = ExerciseReadSchema().dump(exercise)
+        data = ExerciseSchema().dump(exercise)
         data["workouts"] = [
             {
                 "id": we.workout.id,
@@ -138,7 +140,8 @@ class WorkoutExerciseCreate(Resource):
             db.session.rollback()
             return {"errors": "This exercise is already attached to this workout"}, 409
 
-        return WorkoutExerciseReadSchema().dump(we), 201
+        return WorkoutExerciseSchema().dump(we), 201
+
 
 api.add_resource(WorkoutList, "/workouts")
 api.add_resource(WorkoutDetail, "/workouts/<int:id>")
@@ -150,5 +153,5 @@ api.add_resource(
 )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(port=5555, debug=True)
